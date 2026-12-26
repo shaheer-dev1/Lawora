@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==9.2.0
+pytest-asyncio==1.5.0
+# Keep httpx compatible with supabase 2.34.x (requires <0.29,>=0.26).
+httpx>=0.26,<0.29
