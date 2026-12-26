@@ -5,6 +5,7 @@ websockets>=13.0,<16
 pydantic==2.14.4
 pydantic-settings==2.16.4
 asyncpg==0.32.0
+httpx==0.28.1
 PyJWT[crypto]>=2.15.1
 python-multipart==0.0.37
 pymupdf==1.28.2
