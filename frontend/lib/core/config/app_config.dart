@@ -32,9 +32,10 @@ class AppConfig {
           : EnvConfig.appEnv.trim().toLowerCase(),
       apiBaseUrl: _resolveBaseUrl(EnvConfig.apiBaseUrl),
       apiV1Prefix: _normalizePrefix(EnvConfig.apiV1Prefix),
-      connectTimeout: const Duration(seconds: 8),
-      receiveTimeout: const Duration(seconds: 15),
-      sendTimeout: const Duration(seconds: 10),
+      // Accommodates cloud cold starts (e.g., Render free tier wake-up ~30-50s).
+      connectTimeout: const Duration(seconds: 20),
+      receiveTimeout: const Duration(seconds: 60),
+      sendTimeout: const Duration(seconds: 30),
       enableNetworkLogs: EnvConfig.enableNetworkLogs,
       supabaseUrl: EnvConfig.supabaseUrl.trim(),
       supabaseAnonKey: EnvConfig.supabaseAnonKey.trim(),
