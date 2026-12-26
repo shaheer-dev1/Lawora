@@ -2,7 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.deps import get_health_service
@@ -87,6 +87,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         health_service: HealthService = Depends(get_health_service),
     ) -> AppInfoResponse:
         return health_service.get_app_info()
+
+    @app.head("/", include_in_schema=False)
+    async def head_root() -> Response:
+        # Render and uptime probes send HEAD /; return 200 instead of 405 noise.
+        return Response(status_code=200)
 
     app.include_router(api_v1_router, prefix=resolved_settings.api_v1_prefix)
 
