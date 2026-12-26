@@ -91,3 +91,7 @@ desktop.ini
 ~$*
 tmp/
 temp/
+
+# Local reference PDFs (excluded from GitHub repo)
+Lawora_Demo_Video_Script.pdf
+UI mockups.pdf
