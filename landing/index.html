@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lawora — AI-Powered Legal Case Management &amp; Multi-Agent Assistant</title>
+  <meta name="description" content="Lawora helps Pakistani lawyers and law firms manage cases, clients, court hearings, PDFs with OCR &amp; Gemini analysis, Pakistan Hybrid RAG legal research, and human-approved AI agents." />
+  <meta property="og:title" content="Lawora — AI-Powered Legal Case Management" />
+  <meta property="og:description" content="Manage clients, cases, hearings, PDF documents, Pakistan legal research (English &amp; Roman Urdu), multi-agent AI, and PDF reports." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231E3A5F'/%3E%3Ccircle cx='50' cy='16' r='5' fill='none' stroke='%23FAF8F4' stroke-width='4'/%3E%3Cpath d='M47 22h6l2 52H45z' fill='%23FAF8F4'/%3E%3Cpath d='M16 32Q33 23 50 28Q67 23 84 32' fill='none' stroke='%23C59B27' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M9 57h24q-4 12-12 12T9 57zM67 57h24q-4 12-12 12t-12-12z' fill='%23FAF8F4'/%3E%3Crect x='33' y='74' width='34' height='6' rx='3' fill='%23C59B27'/%3E%3Crect x='26' y='82' width='48' height='7' rx='3.5' fill='%23FAF8F4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Reusable Lawora Scales of Justice Crest (matches Flutter LaworaBrandMark) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="lawora-crest" viewBox="0 0 100 100">
+        <circle cx="50" cy="14.5" r="4.8" fill="none" stroke="currentColor" stroke-width="4.4" />
+        <circle cx="50" cy="14.5" r="2.1" fill="#C59B27" />
+        <path d="M47.8 21h4.4l1.6 53H46.2z" fill="currentColor" />
+        <rect x="33" y="74.8" width="34" height="5.5" rx="2.2" fill="#C59B27" />
+        <rect x="26" y="81.2" width="48" height="6.8" rx="2.8" fill="currentColor" />
+        <path d="M15.5 30Q32 22 50 26Q68 22 84.5 30" fill="none" stroke="#C59B27" stroke-width="4.2" stroke-linecap="round" />
+        <circle cx="15.5" cy="30" r="2.6" fill="#C59B27" />
+        <circle cx="84.5" cy="30" r="2.6" fill="#C59B27" />
+        <path d="M50 20.5 54.8 26 50 31.5 45.2 26z" fill="#C59B27" />
+        <line x1="19.5" y1="29" x2="9.5" y2="56" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+        <line x1="19.5" y1="29" x2="29.5" y2="56" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+        <path d="M7.2 56h24.6Q28 68 19.5 68T7.2 56z" fill="currentColor" />
+        <line x1="7.8" y1="56" x2="31.2" y2="56" stroke="#C59B27" stroke-width="3.6" stroke-linecap="round" />
+        <line x1="80.5" y1="29" x2="70.5" y2="56" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+        <line x1="80.5" y1="29" x2="90.5" y2="56" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+        <path d="M68.2 56h24.6Q89 68 80.5 68T68.2 56z" fill="currentColor" />
+        <line x1="68.8" y1="56" x2="92.2" y2="56" stroke="#C59B27" stroke-width="3.6" stroke-linecap="round" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Lawora Home">
+        <svg class="brand-mark" style="color:var(--navy)"><use href="#lawora-crest" /></svg>
+        <div>
+          <div class="brand-name">Lawora</div>
+          <div class="brand-sub">Legal AI Workspace</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#simulator">AI Simulator</a>
+        <a href="#workflow">Legal Workflow</a>
+        <a href="#features">Features</a>
+        <a href="#plans">Plans</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" title="Toggle Dark/Light Theme"></button>
+        <a class="btn btn-sm btn-primary" href="https://drive.google.com/file/d/1l7AKeSl1bN7HWHIjIfuQiCBjdeIkTLlI/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download APK
+        </a>
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer">
+      <a href="#simulator">AI Simulator</a>
+      <a href="#workflow">Legal Workflow</a>
+      <a href="#features">Features</a>
+      <a href="#plans">Plans</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-primary" href="https://drive.google.com/file/d/1l7AKeSl1bN7HWHIjIfuQiCBjdeIkTLlI/view?usp=drive_link" target="_blank" rel="noopener noreferrer">Download Android APK (v1.0.0)</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== HERO ==================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Android App v1.0.0 &middot; English &amp; Roman Urdu Legal AI
+          </div>
+
+          <h1>Legal Case Work Backed by <span class="accent">Real Pakistani Law.</span></h1>
+
+          <p class="hero-lead">
+            Lawora helps Pakistani lawyers and law firms manage clients, cases, court hearings, PDFs with OCR &amp; Gemini analysis, Hybrid RAG legal research, and human-approved AI agents — inside one calm, secure workspace.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="https://drive.google.com/file/d/1l7AKeSl1bN7HWHIjIfuQiCBjdeIkTLlI/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Android APK (v1.0.0)
+            </a>
+            <a class="btn btn-secondary" href="#simulator">Try AI Safety Simulator</a>
+          </div>
+
+          <a class="hero-sublink" href="https://youtu.be/4hffA8Sbs9k?si=-3XRdQAAJYTo88EN" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Watch recorded demo video on YouTube &rarr;
+          </a>
+
+          <div class="kpi-strip">
+            <div class="kpi"><strong>16</strong><span>App Screens</span></div>
+            <div class="kpi"><strong>13</strong><span>Legal Sources</span></div>
+            <div class="kpi"><strong>4</strong><span>AI Agents</span></div>
+            <div class="kpi"><strong>109/109</strong><span>Unit Tests OK</span></div>
+          </div>
+        </div>
+
+        <!-- Interactive Branded App Preview -->
+        <div class="phone-showcase">
+          <div class="preview-pills" role="tablist" aria-label="App Preview Screens">
+            <button type="button" class="pill active" data-view="dashboard">Dashboard</button>
+            <button type="button" class="pill" data-view="case">Case Detail</button>
+            <button type="button" class="pill" data-view="agent">AI Agent</button>
+            <button type="button" class="pill" data-view="rag">RAG Search</button>
+          </div>
+          <div class="phone-frame" aria-label="Interactive Lawora Android App Preview">
+            <div class="phone-screen">
+              <div class="phone-notch"></div>
+              <div id="phoneBody" class="phone-body"></div>
+              <div class="p-bottom-nav">
+                <span class="active">Home</span>
+                <span>Cases</span>
+                <span>Calendar</span>
+                <span>AI</span>
+                <span>Research</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE AI SAFETY LAB ==================== -->
+    <section id="simulator" class="section section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Interactive Safety Lab</div>
+          <h2>See how Lawora prevents AI hallucinations &amp; unauthorized writes</h2>
+          <p>Select a real Pakistani legal scenario below to inspect how the Central Orchestrator, Hybrid RAG, OCR pipeline, and Human-in-the-Loop approval gate protect your practice.</p>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-tabs">
+            <button type="button" class="sim-tab active" data-idx="0">
+              <strong>1. Contract Breach Research</strong>
+              <span>Roman Urdu Hybrid RAG + verified citation check</span>
+            </button>
+            <button type="button" class="sim-tab" data-idx="1">
+              <strong>2. Scanned Court Order PDF</strong>
+              <span>PyMuPDF + Tesseract OCR + facts vs. AI split</span>
+            </button>
+            <button type="button" class="sim-tab" data-idx="2">
+              <strong>3. Upcoming Hearings &amp; Conflict</strong>
+              <span>Schedule check + 15-min overlap warning</span>
+            </button>
+            <button type="button" class="sim-tab" data-idx="3">
+              <strong>4. Draft Notice + Task Approval</strong>
+              <span>Human-in-the-Loop gate — approve or reject live</span>
+            </button>
+          </div>
+
+          <div id="simPanel" class="sim-panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4-STAGE LEGAL WORKFLOW ==================== -->
+    <section id="workflow" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">4-Stage Legal Workflow</div>
+          <h2>From client intake to court-ready PDF dossiers</h2>
+          <p>Every stage is backed by real Supabase PostgreSQL records, private cloud storage, and strict tenant isolation across solo and law firm workspaces.</p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card">
+            <div class="step-num">01</div>
+            <h3>Verified Workspaces</h3>
+            <p>Email/password auth with deep-link verification, automatic personal or firm workspace setup, and 82 Row Level Security policies.</p>
+          </article>
+          <article class="card">
+            <div class="step-num">02</div>
+            <h3>PDF &amp; OCR Intelligence</h3>
+            <p>Upload digital or scanned PDFs (up to 25 MB) into a private vault. Cached Gemini analysis separates extracted facts from AI interpretation.</p>
+          </article>
+          <article class="card">
+            <div class="step-num">03</div>
+            <h3>Grounded Agents &amp; RAG</h3>
+            <p>Query 13 Pakistani legal sources in English or Roman Urdu. Citations are post-validated against real database chunks — never invented.</p>
+          </article>
+          <article class="card">
+            <div class="step-num">04</div>
+            <h3>Hearings, Tasks &amp; PDFs</h3>
+            <p>Manage monthly hearing agendas, overdue tasks, Approve/Reject AI actions, and export 6 ReportLab PDF reports with PNG previews.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FEATURE EXPLORER ==================== -->
+    <section id="features" class="section section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Module Explorer</div>
+          <h2>Explore all 16 screens across 4 core areas</h2>
+          <p>Designed with Warm Ivory, Deep Legal Navy, and Muted Gold Material 3 styling — including both Light (default) and Dark theme modes.</p>
+        </div>
+
+        <div class="tab-bar">
+          <button type="button" class="cat-tab active" data-cat="cases">Cases &amp; Clients</button>
+          <button type="button" class="cat-tab" data-cat="docs">Documents &amp; OCR</button>
+          <button type="button" class="cat-tab" data-cat="ai">AI &amp; Legal Research</button>
+          <button type="button" class="cat-tab" data-cat="schedule">Schedule &amp; Reports</button>
+        </div>
+
+        <div id="explorerGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TRUST, CORPUS & HONESTY ==================== -->
+    <section class="section">
+      <div class="container">
+        <div class="grid-3">
+          <article class="card">
+            <h3>13 Pakistani Legal Sources</h3>
+            <p>Curated academic reference corpus indexed with 768-dim semantic embeddings plus full-text search — plus private firm PDF imports.</p>
+            <div class="chip-cloud">
+              <span class="chip">Constitution 1973</span>
+              <span class="chip">PPC 1860</span>
+              <span class="chip">CrPC 1898</span>
+              <span class="chip">CPC 1908</span>
+              <span class="chip">Contract Act 1872</span>
+              <span class="chip">Specific Relief Act</span>
+              <span class="chip">Limitation Act 1908</span>
+              <span class="chip">QSO 1984</span>
+              <span class="chip">PECA 2016</span>
+              <span class="chip">Family Courts Act</span>
+              <span class="chip">PRPA 2009</span>
+              <span class="chip">SC Rules &amp; Judgments</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Security &amp; Tenant Privacy</h3>
+            <p>Private cases stay hidden even from Firm Owners and Admins unless explicitly authorized. All sensitive credentials remain strictly server-side.</p>
+            <div class="chip-cloud">
+              <span class="chip">82 RLS Policies</span>
+              <span class="chip">ES256 JWKS Verify</span>
+              <span class="chip">401 Forged JWT Block</span>
+              <span class="chip">120s Signed URLs</span>
+              <span class="chip">Zero APK Secrets</span>
+              <span class="chip">Prod /docs Disabled</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Live Cloud Transparency</h3>
+            <p>Deployed on Render Cloud (Docker + Tesseract OCR) and Supabase PostgreSQL. 109/109 unit tests pass; reminders are in-app only and billing is planned.</p>
+            <div class="api-live-box">
+              <span id="pingApiText">● API: lawora-api.onrender.com</span>
+              <button id="pingApiBtn" type="button" class="btn btn-sm btn-secondary">Check Live</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PLANS & BUSINESS MODEL ==================== -->
+    <section id="plans" class="section section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Plans &amp; Business Model</div>
+          <h2>Freemium SaaS built for solo advocates &amp; law firms</h2>
+          <p>All four tiers are modeled in PostgreSQL and displayed in Lawora’s read-only View Plans screen. Live payment checkout is planned for commercial release.</p>
+        </div>
+
+        <div class="grid-4">
+          <article class="plan-card">
+            <div class="plan-tier">Free</div>
+            <h3>Starter</h3>
+            <div class="plan-tag">Students &amp; solo advocates</div>
+            <ul class="plan-list">
+              <li>Personal private workspace</li>
+              <li>Clients, cases &amp; timelines</li>
+              <li>Hearing calendar &amp; tasks</li>
+              <li>In-app reminders</li>
+              <li>Core AI &amp; research quota</li>
+            </ul>
+            <div class="plan-note">Active default tier in v1.0.0</div>
+          </article>
+
+          <article class="plan-card">
+            <div class="plan-tier">Solo</div>
+            <h3>Practitioner</h3>
+            <div class="plan-tag">Independent advocates</div>
+            <ul class="plan-list">
+              <li>Higher Gemini doc quota</li>
+              <li>Expanded RAG research</li>
+              <li>Unlimited PDF reports</li>
+              <li>Priority OCR processing</li>
+              <li>Cached analysis vault</li>
+            </ul>
+            <div class="plan-note">Preview ready · billing planned</div>
+          </article>
+
+          <article class="plan-card featured">
+            <div class="plan-tier">Firm &middot; Popular</div>
+            <h3>Law Firm</h3>
+            <div class="plan-tag">Teams of 2–25 members</div>
+            <ul class="plan-list">
+              <li>Shared firm workspace</li>
+              <li>5-role RBAC &amp; private cases</li>
+              <li>Team task delegation</li>
+              <li>Firm legal PDF library</li>
+              <li>Firm activity PDF reports</li>
+            </ul>
+            <div class="plan-note">RBAC live · billing planned</div>
+          </article>
+
+          <article class="plan-card">
+            <div class="plan-tier">Enterprise</div>
+            <h3>Chambers</h3>
+            <div class="plan-tag">Large corporate legal teams</div>
+            <ul class="plan-list">
+              <li>Custom AI &amp; storage quotas</li>
+              <li>Bespoke legal corpus</li>
+              <li>Dedicated SLA &amp; support</li>
+              <li>Audit export controls</li>
+              <li>Custom cloud deployment</li>
+            </ul>
+            <div class="plan-note">Planned commercial offering</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DOWNLOAD BANNER ==================== -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="download-banner">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.9rem;">
+              <svg width="42" height="42" style="color:#FAF8F4"><use href="#lawora-crest" /></svg>
+              <span style="font-size:0.82rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#e8cb70;">Final Release &middot; v1.0.0 &middot; 57.7 MB</span>
+            </div>
+            <h2>Download Lawora for Android</h2>
+            <p>Connects directly to the live HTTPS backend on Render — no PC, local IP, or extra setup required. Works on Wi-Fi, 4G, and 5G anywhere.</p>
+            <div class="download-actions">
+              <a class="btn btn-gold" href="https://drive.google.com/file/d/1l7AKeSl1bN7HWHIjIfuQiCBjdeIkTLlI/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download APK (Google Drive)
+              </a>
+              <a class="btn btn-ghost-light" href="https://youtu.be/4hffA8Sbs9k?si=-3XRdQAAJYTo88EN" target="_blank" rel="noopener noreferrer">Watch Demo Video</a>
+              <a class="btn btn-ghost-light" href="https://github.com/shaheer-dev1/Lawora" target="_blank" rel="noopener noreferrer">GitHub Source</a>
+            </div>
+            <div class="checksum-pill">SHA-256: FB68FF61B0BA6647EE2C8C82D7CE839EF5BA0FE3A4D60A414BB507CBF2EDB45E</div>
+          </div>
+
+          <div class="install-steps">
+            <h4>Quick 3-Step Install</h4>
+            <ol>
+              <li>Tap <strong>Download APK (Google Drive)</strong> and save <code>Lawora-v1.0.0-release.apk</code>.</li>
+              <li>Open the file on Android and enable <em>Allow from this source</em> if prompted.</li>
+              <li>Launch Lawora, sign up with email confirmation, and start managing cases!</li>
+            </ol>
+            <p style="margin:0.75rem 0 0;font-size:0.76rem;color:#c9d6e5;">
+              Note: Render free tier sleeps after ~15 min idle; your first request after idle takes ~25–50 seconds to wake up.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ ==================== -->
+    <section id="faq" class="section section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">FAQ</div>
+          <h2>Common Questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-q">How does Lawora prevent AI from inventing fake laws or citations?<span class="faq-icon">+</span></button>
+            <div class="faq-a">Every legal research answer uses Hybrid RAG (768-dim pgvector semantic search + PostgreSQL full-text search merged with Reciprocal Rank Fusion). Every returned citation ID is post-validated against real database chunks — if no authentic source matches, Lawora explicitly refuses instead of fabricating laws.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">Can AI agents modify or delete my case data automatically?<span class="faq-icon">+</span></button>
+            <div class="faq-a">No. Read-only lookups execute safely inside your authorized workspace, but any action that writes to the database (like creating a task, reminder, or case note) pauses at a Human-in-the-Loop approval card. Changes occur only after you tap Approve &amp; Execute.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">Are private cases hidden from other lawyers and firm admins?<span class="faq-icon">+</span></button>
+            <div class="faq-a">Yes. Tenant and visibility isolation is enforced directly inside PostgreSQL via 82 Row Level Security (RLS) policies. Private cases and their documents remain hidden from other members — including Firm Owners and Admins — unless explicitly authorized.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">Why does the very first request sometimes take 25–50 seconds?<span class="faq-icon">+</span></button>
+            <div class="faq-a">The cloud backend runs on Render’s permanent free tier, which puts idle containers to sleep after ~15 minutes. Once awake, warm API responses average ~154 ms, and persistent Gemini client reuse keeps AI replies crisp and fast.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">Does Lawora send automatic WhatsApp, SMS, or push reminders?<span class="faq-icon">+</span></button>
+            <div class="faq-a">Not in v1.0.0. Reminders are stored as personal in-app records, and subscription plans are displayed as a read-only preview. Automated notifications and live payment checkout are planned for future releases.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <a class="brand" href="#top" style="margin-bottom:0.75rem;">
+            <svg class="brand-mark" style="color:var(--navy)"><use href="#lawora-crest" /></svg>
+            <div>
+              <div class="brand-name">Lawora</div>
+              <div class="brand-sub">Legal AI Workspace</div>
+            </div>
+          </a>
+          <p style="margin:0;max-width:360px;font-size:0.86rem;color:var(--muted);">
+            Smart legal case management, OCR document intelligence, Pakistan Hybrid RAG research, and human-approved multi-agent AI — built with Flutter, FastAPI, Supabase &amp; Google Gemini.
+          </p>
+        </div>
+        <div class="footer-links">
+          <strong style="color:var(--navy);margin-bottom:0.2rem;">Explore</strong>
+          <a href="#simulator">AI Safety Simulator</a>
+          <a href="#workflow">Legal Workflow</a>
+          <a href="#features">Feature Explorer</a>
+          <a href="#plans">Business Model</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="footer-links">
+          <strong style="color:var(--navy);margin-bottom:0.2rem;">Project Links</strong>
+          <a href="https://drive.google.com/file/d/1l7AKeSl1bN7HWHIjIfuQiCBjdeIkTLlI/view?usp=drive_link" target="_blank" rel="noopener noreferrer">Download APK (Google Drive)</a>
+          <a href="https://youtu.be/4hffA8Sbs9k?si=-3XRdQAAJYTo88EN" target="_blank" rel="noopener noreferrer">YouTube Demo Video</a>
+          <a href="https://github.com/shaheer-dev1/Lawora" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a href="https://lawora-api.onrender.com/api/v1/health" target="_blank" rel="noopener noreferrer">Live Backend Status</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Lawora &middot; Built by Shaheer Qureshi (shaheer-dev1)</span>
+        <span>Disclaimer: Lawora assists lawyers with organization &amp; AI drafting; always verify legal advice professionally.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

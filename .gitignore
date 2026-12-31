@@ -98,3 +98,6 @@ UI mockups.pdf
 
 # Built APK binaries (publish via GitHub Releases, not Git)
 *.apk
+
+# Vercel local project metadata
+.vercel/
