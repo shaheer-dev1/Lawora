@@ -43,6 +43,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
         )
         await db_manager.connect()
+        if resolved_settings.is_ai_configured and resolved_settings.gemini_api_key:
+            try:
+                from app.services.gemini_client import get_shared_gemini_client
+
+                get_shared_gemini_client(
+                    api_key=resolved_settings.gemini_api_key.get_secret_value(),
+                    timeout_seconds=resolved_settings.gemini_timeout_seconds,
+                )
+            except Exception:
+                logger.warning("gemini_client_prewarm_skipped")
         try:
             yield
         finally:

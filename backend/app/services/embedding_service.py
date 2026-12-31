@@ -172,13 +172,13 @@ class GeminiEmbeddingClient:
         return result
 
     def _call_sync(self, texts: list[str], task_type: str) -> Any:
-        from google import genai
         from google.genai import types
 
-        timeout_ms = max(1000, int(self._timeout_seconds * 1000))
-        client = genai.Client(
-            api_key=self._api_key,
-            http_options=types.HttpOptions(timeout=timeout_ms),
+        from app.services.gemini_client import get_shared_gemini_client
+
+        client = get_shared_gemini_client(
+            api_key=self._api_key or "",
+            timeout_seconds=self._timeout_seconds,
         )
         return client.models.embed_content(
             model=self._model,

@@ -840,13 +840,13 @@ class LegalResearchService:
         return parsed
 
     def _call_gemini_rag_sync(self, api_key: str, prompt: str) -> Any:
-        from google import genai
         from google.genai import types
 
-        timeout_ms = max(1000, int(self._settings.gemini_timeout_seconds * 1000))
-        client = genai.Client(
+        from app.services.gemini_client import get_shared_gemini_client
+
+        client = get_shared_gemini_client(
             api_key=api_key,
-            http_options=types.HttpOptions(timeout=timeout_ms),
+            timeout_seconds=self._settings.gemini_timeout_seconds,
         )
         return client.models.generate_content(
             model=self._settings.gemini_model,
@@ -856,7 +856,7 @@ class LegalResearchService:
                 response_mime_type="application/json",
                 response_json_schema=_RAG_RESPONSE_SCHEMA,
                 temperature=0.1,
-                max_output_tokens=2048,
+                max_output_tokens=1200,
                 automatic_function_calling=types.AutomaticFunctionCallingConfig(
                     disable=True
                 ),

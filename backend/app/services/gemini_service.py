@@ -229,13 +229,13 @@ class GeminiDocumentAnalyzer:
         return self._parse_response(response, was_truncated=was_truncated)
 
     def _call_gemini_sync(self, prompt: str) -> Any:
-        from google import genai
         from google.genai import types
 
-        timeout_ms = max(1000, int(self._timeout_seconds * 1000))
-        client = genai.Client(
-            api_key=self._api_key,
-            http_options=types.HttpOptions(timeout=timeout_ms),
+        from app.services.gemini_client import get_shared_gemini_client
+
+        client = get_shared_gemini_client(
+            api_key=self._api_key or "",
+            timeout_seconds=self._timeout_seconds,
         )
         return client.models.generate_content(
             model=self._model,
@@ -245,7 +245,7 @@ class GeminiDocumentAnalyzer:
                 response_mime_type="application/json",
                 response_json_schema=_ANALYSIS_JSON_SCHEMA,
                 temperature=0.1,
-                max_output_tokens=2048,
+                max_output_tokens=1536,
                 automatic_function_calling=types.AutomaticFunctionCallingConfig(
                     disable=True
                 ),

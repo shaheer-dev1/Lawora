@@ -426,13 +426,13 @@ class GeminiAgentClient:
     def _call_sync(
         self, system_instruction: str, prompt: str, schema: dict[str, Any] = _AGENT_RESPONSE_SCHEMA
     ) -> Any:
-        from google import genai
         from google.genai import types
 
-        timeout_ms = max(1000, int(self._timeout_seconds * 1000))
-        client = genai.Client(
-            api_key=self._api_key,
-            http_options=types.HttpOptions(timeout=timeout_ms),
+        from app.services.gemini_client import get_shared_gemini_client
+
+        client = get_shared_gemini_client(
+            api_key=self._api_key or "",
+            timeout_seconds=self._timeout_seconds,
         )
         return client.models.generate_content(
             model=self._model,
@@ -442,7 +442,7 @@ class GeminiAgentClient:
                 response_mime_type="application/json",
                 response_json_schema=schema,
                 temperature=0.15,
-                max_output_tokens=2048,
+                max_output_tokens=1400,
                 automatic_function_calling=types.AutomaticFunctionCallingConfig(
                     disable=True
                 ),
