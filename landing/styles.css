@@ -1005,6 +1005,22 @@ svg {
   color: var(--navy);
 }
 
+.plan-price {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.15;
+  margin: 0.35rem 0 0.15rem;
+}
+
+.plan-price span {
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .plan-tag {
   font-size: 0.82rem;
   color: var(--muted);
